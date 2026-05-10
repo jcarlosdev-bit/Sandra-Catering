@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sandra Díaz — Catering Artesanal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream:    '#FFFBF5',
+            terracota:'#C2410C',
+            'terracota-light': '#EA580C',
+            olive:    '#3F6212',
+            'olive-light': '#4D7C0F',
+            bark:     '#3B1F0D',
+            'bark-light': '#5C3317',
+            sand:     '#F5ECD7',
+            'sand-dark': '#EDD9B5',
+          },
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans:  ['DM Sans', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    /* ── Base ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { background-color: #FFFBF5; color: #3B1F0D; font-family: 'DM Sans', sans-serif; }
+
+    /* ── Header scroll ────────────────────────────────── */
+    #header {
+      transition: background 0.4s ease, box-shadow 0.4s ease, backdrop-filter 0.4s ease;
+    }
+    #header.scrolled {
+      background: rgba(255,251,245,0.96);
+      box-shadow: 0 2px 24px rgba(59,31,13,0.10);
+      backdrop-filter: blur(12px);
+    }
+
+    /* ── Hero ─────────────────────────────────────────── */
+    #hero { position: relative; height: 100vh; min-height: 560px; overflow: hidden; }
+    #hero-img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center;
+      transform: scale(1.08);
+      transition: transform 8s ease;
+    }
+    #hero.loaded #hero-img { transform: scale(1); }
+    #hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(160deg, rgba(59,31,13,0.55) 0%, rgba(59,31,13,0.20) 55%, rgba(63,98,18,0.30) 100%);
+    }
+    #hero-content { position: relative; z-index: 10; }
+
+    /* ── Decorative line ──────────────────────────────── */
+    .deco-line::before {
+      content: '';
+      display: block;
+      width: 48px; height: 2px;
+      background: #C2410C;
+      margin-bottom: 1rem;
+    }
+
+    /* ── Gallery grid / Masonry ───────────────────────── */
+    .masonry-grid {
+      columns: 3;
+      column-gap: 1.25rem;
+    }
+    @media (max-width: 1024px) { .masonry-grid { columns: 2; } }
+    @media (max-width: 640px)  { .masonry-grid { columns: 1; } }
+
+    .masonry-item {
+      break-inside: avoid;
+      margin-bottom: 1.25rem;
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .masonry-item img {
+      width: 100%;
+      display: block;
+      transition: transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .masonry-item:hover img { transform: scale(1.07); }
+    .masonry-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(59,31,13,0.80) 0%, transparent 55%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      display: flex; align-items: flex-end; padding: 1.25rem;
+    }
+    .masonry-item:hover .masonry-overlay { opacity: 1; }
+
+    /* ── Event cards ──────────────────────────────────── */
+    .event-card {
+      position: relative; overflow: hidden; border-radius: 16px; cursor: pointer;
+    }
+    .event-card img {
+      width: 100%; height: 320px; object-fit: cover;
+      transition: transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .event-card:hover img { transform: scale(1.06); }
+    .event-card-body {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(59,31,13,0.88) 0%, transparent 60%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 1.75rem;
+      transition: background 0.4s;
+    }
+    .event-card:hover .event-card-body {
+      background: linear-gradient(to top, rgba(59,31,13,0.95) 0%, rgba(59,31,13,0.20) 80%);
+    }
+    .event-card-desc {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.45s ease, opacity 0.45s ease;
+      opacity: 0;
+    }
+    .event-card:hover .event-card-desc { max-height: 120px; opacity: 1; }
+
+    /* ── Steps ────────────────────────────────────────── */
+    .step-connector {
+      position: absolute; top: 24px; left: calc(50% + 28px);
+      width: calc(100% - 56px); height: 2px;
+      background: repeating-linear-gradient(90deg, #C2410C 0, #C2410C 8px, transparent 8px, transparent 16px);
+    }
+
+    /* ── Form inputs ──────────────────────────────────── */
+    .form-input {
+      width: 100%;
+      background: #FFFBF5;
+      border: 1.5px solid #EDD9B5;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      color: #3B1F0D;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      outline: none;
+    }
+    .form-input:focus {
+      border-color: #C2410C;
+      box-shadow: 0 0 0 3px rgba(194,65,12,0.12);
+    }
+    select.form-input { appearance: none; cursor: pointer; }
+    label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 0.4rem; color: #5C3317; letter-spacing: 0.04em; text-transform: uppercase; }
+
+    /* ── Btn primary ─────────────────────────────────── */
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: #C2410C; color: #FFFBF5;
+      font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.95rem;
+      padding: 0.85rem 2rem; border-radius: 999px;
+      transition: background 0.25s, transform 0.2s, box-shadow 0.25s;
+      border: none; cursor: pointer;
+    }
+    .btn-primary:hover { background: #EA580C; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(194,65,12,0.30); }
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: transparent; color: #FFFBF5;
+      border: 1.5px solid rgba(255,251,245,0.70);
+      font-family: 'DM Sans', sans-serif; font-weight: 400; font-size: 0.9rem;
+      padding: 0.75rem 1.75rem; border-radius: 999px;
+      transition: background 0.25s, border-color 0.25s;
+      cursor: pointer;
+    }
+    .btn-outline:hover { background: rgba(255,251,245,0.12); border-color: #FFFBF5; }
+
+    /* ── Grain overlay ─────────────────────────────────── */
+    .grain::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 1;
+    }
+
+    /* ── Scroll-reveal ─────────────────────────────────── */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ── Floating badge ────────────────────────────────── */
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .float-badge { animation: float 4s ease-in-out infinite; }
+  </style>
+</head>
+
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════════════════ -->
+<header id="header" class="fixed top-0 left-0 right-0 z-50 py-5 px-6 md:px-12 flex items-center justify-between">
+  <!-- Logo -->
+  <a href="#" class="flex items-center gap-3 group">
+    <span class="w-8 h-8 rounded-full flex items-center justify-center" style="background:#C2410C">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFBF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2"/>
+        <path d="M12 6v6l4 2"/>
+      </svg>
+    </span>
+    <span class="font-serif text-xl leading-none" id="logo-text" style="color:#FFFBF5; transition: color 0.4s;">Raíz <em>&amp;</em> Mesa</span>
+  </a>
+
+  <!-- Nav desktop -->
+  <nav class="hidden md:flex items-center gap-8">
+    <a href="#menus"   class="nav-link text-sm tracking-wide font-medium transition-colors duration-200" style="color:rgba(255,251,245,0.85)">Menús</a>
+    <a href="#eventos" class="nav-link text-sm tracking-wide font-medium transition-colors duration-200" style="color:rgba(255,251,245,0.85)">Eventos</a>
+    <a href="#proceso" class="nav-link text-sm tracking-wide font-medium transition-colors duration-200" style="color:rgba(255,251,245,0.85)">Cómo trabajamos</a>
+    <a href="#contacto" class="btn-primary text-sm py-2.5 px-5">Solicitar presupuesto</a>
+  </nav>
+
+  <!-- Hamburger mobile -->
+  <button id="menu-btn" class="md:hidden flex flex-col gap-1.5 p-2" aria-label="Menú">
+    <span class="block w-6 h-0.5 bg-white transition-all duration-300" id="h1"></span>
+    <span class="block w-6 h-0.5 bg-white transition-all duration-300" id="h2"></span>
+    <span class="block w-4 h-0.5 bg-white transition-all duration-300" id="h3"></span>
+  </button>
+</header>
+
+<!-- Mobile menu -->
+<div id="mobile-menu" class="fixed inset-0 z-40 flex flex-col items-center justify-center gap-8 transition-all duration-500"
+  style="background:rgba(59,31,13,0.97); opacity:0; pointer-events:none;">
+  <a href="#menus"    class="font-serif text-3xl italic text-cream" onclick="closeMobileMenu()">Menús</a>
+  <a href="#eventos"  class="font-serif text-3xl italic text-cream" onclick="closeMobileMenu()">Eventos</a>
+  <a href="#proceso"  class="font-serif text-3xl italic text-cream" onclick="closeMobileMenu()">Cómo trabajamos</a>
+  <a href="#contacto" class="btn-primary mt-4"                      onclick="closeMobileMenu()">Solicitar presupuesto</a>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════════ -->
+<section id="hero" class="grain">
+  <!-- 📸 PLACEHOLDER: Mesa con platos elegantemente presentados, luz cálida natural -->
+  <img id="hero-img" src="https://images.unsplash.com/photo-1555244162-803834f70033?w=1800&q=85&fit=crop"
+       alt="Mesa de catering artesanal con platos elegantes"
+       onload="document.getElementById('hero').classList.add('loaded')" />
+  <div id="hero-overlay"></div>
+
+  <div id="hero-content" class="h-full flex flex-col items-center justify-center text-center px-6 gap-8">
+    <!-- Eyebrow -->
+    <p class="reveal text-xs tracking-[0.3em] uppercase font-medium" style="color:rgba(255,251,245,0.70); animation-delay:0.1s">
+      Catering Artesanal · Desde 2009
+    </p>
+
+    <!-- Headline -->
+    <h1 class="reveal font-serif font-light text-5xl md:text-7xl lg:text-8xl leading-none max-w-4xl" style="color:#FFFBF5; animation-delay:0.25s">
+      Sabores que crean<br/><em class="font-light" style="color:#F5ECD7">momentos</em><br/>inolvidables
+    </h1>
+
+    <!-- Sub -->
+    <p class="reveal text-base md:text-lg max-w-lg font-light" style="color:rgba(255,251,245,0.75); animation-delay:0.4s">
+      Ingredientes de origen local, técnica artesanal y una presentación que convierte cada evento en una experiencia única.
+    </p>
+
+    <!-- CTAs -->
+    <div class="reveal flex flex-wrap gap-4 justify-center" style="animation-delay:0.55s">
+      <a href="#menus" class="btn-primary">
+        Ver catálogo
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#contacto" class="btn-outline">Solicitar presupuesto</a>
+    </div>
+
+    <!-- Floating badge -->
+    <div class="float-badge absolute bottom-10 right-10 hidden lg:flex flex-col items-center justify-center w-24 h-24 rounded-full border border-white/30 text-center"
+         style="background:rgba(194,65,12,0.85); backdrop-filter:blur(8px)">
+      <span class="font-serif text-2xl font-light leading-none" style="color:#FFFBF5">15+</span>
+      <span class="text-xs mt-1 uppercase tracking-wider" style="color:rgba(255,251,245,0.80)">años</span>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10" style="color:rgba(255,251,245,0.50)">
+    <span class="text-xs tracking-widest uppercase">Descubrir</span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="animation: float 2s ease-in-out infinite">
+      <path d="M12 5v14M5 12l7 7 7-7"/>
+    </svg>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     INTRO STRIP
+══════════════════════════════════════════════════════ -->
+<section class="py-10 overflow-hidden" style="background:#F5ECD7">
+  <div class="flex items-center gap-12 animate-[marquee_25s_linear_infinite] whitespace-nowrap" style="width:max-content">
+    <!-- repeated twice for seamless loop -->
+    <template id="marquee-content">
+      <span class="font-serif text-lg italic mx-6" style="color:#C2410C">·</span>
+      <span class="text-sm tracking-widest uppercase font-medium mx-6" style="color:#5C3317">Cocina de Temporada</span>
+      <span class="font-serif text-lg italic mx-6" style="color:#C2410C">·</span>
+      <span class="text-sm tracking-widest uppercase font-medium mx-6" style="color:#5C3317">Productos Locales</span>
+      <span class="font-serif text-lg italic mx-6" style="color:#C2410C">·</span>
+      <span class="text-sm tracking-widest uppercase font-medium mx-6" style="color:#5C3317">Elaboración Artesanal</span>
+      <span class="font-serif text-lg italic mx-6" style="color:#C2410C">·</span>
+      <span class="text-sm tracking-widest uppercase font-medium mx-6" style="color:#5C3317">Sin Conservantes</span>
+      <span class="font-serif text-lg italic mx-6" style="color:#C2410C">·</span>
+      <span class="text-sm tracking-widest uppercase font-medium mx-6" style="color:#5C3317">Menús a Medida</span>
+    </template>
+    <span class="font-serif text-lg italic mx-6" style="color:#C2410C">·</span>
+    <span class="text-sm tracking-widest uppercase font-medium mx-6" style="color:#5C3317">Cocina de Temporada</span>
+    <span class="font-serif text-lg italic mx-6" style="color:#C2410C">·</span>
+    <span class="text-sm tracking-widest uppercase font-medium mx-6" style="color:#5C3317">Productos Locales</span>
+    <span class="font-serif text-lg italic mx-6" style="color:#C2410C">·</span>
+    <span class="text-sm tracking-widest uppercase font-medium mx-6" style="color:#5C3317">Elaboración Artesanal</span>
+    <span class="font-serif text-lg italic mx-6" style="color:#C2410C">·</span>
+    <span class="text-sm tracking-widest uppercase font-medium mx-6" style="color:#5C3317">Sin Conservantes</span>
+    <span class="font-serif text-lg italic mx-6" style="color:#C2410C">·</span>
+    <span class="text-sm tracking-widest uppercase font-medium mx-6" style="color:#5C3317">Menús a Medida</span>
+    <span class="font-serif text-lg italic mx-6" style="color:#C2410C">·</span>
+    <span class="text-sm tracking-widest uppercase font-medium mx-6" style="color:#5C3317">Cocina de Temporada</span>
+    <span class="font-serif text-lg italic mx-6" style="color:#C2410C">·</span>
+    <span class="text-sm tracking-widest uppercase font-medium mx-6" style="color:#5C3317">Productos Locales</span>
+    <span class="font-serif text-lg italic mx-6" style="color:#C2410C">·</span>
+    <span class="text-sm tracking-widest uppercase font-medium mx-6" style="color:#5C3317">Elaboración Artesanal</span>
+    <span class="font-serif text-lg italic mx-6" style="color:#C2410C">·</span>
+    <span class="text-sm tracking-widest uppercase font-medium mx-6" style="color:#5C3317">Sin Conservantes</span>
+    <span class="font-serif text-lg italic mx-6" style="color:#C2410C">·</span>
+    <span class="text-sm tracking-widest uppercase font-medium mx-6" style="color:#5C3317">Menús a Medida</span>
+  </div>
+</section>
+<style>
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+</style>
+
+
+<!-- ══════════════════════════════════════════════════════
+     TIPOS DE EVENTOS
+══════════════════════════════════════════════════════ -->
+<section id="eventos" class="py-24 px-6 md:px-12 max-w-7xl mx-auto">
+  <div class="mb-16 reveal">
+    <p class="deco-line text-xs tracking-[0.3em] uppercase font-medium" style="color:#C2410C">Para cada ocasión</p>
+    <h2 class="font-serif font-light text-4xl md:text-5xl mt-2" style="color:#3B1F0D">Tipos de eventos</h2>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-6">
+
+    <!-- Bodas -->
+    <div class="event-card reveal" style="animation-delay:0.1s">
+      <!-- 📸 PLACEHOLDER: Banquete de boda elegante con flores y velas -->
+      <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=800&q=80&fit=crop" alt="Catering para bodas" />
+      <div class="event-card-body">
+        <span class="text-xs tracking-widest uppercase font-medium mb-2" style="color:rgba(245,236,215,0.60)">01</span>
+        <h3 class="font-serif text-2xl font-light leading-tight mb-2" style="color:#FFFBF5">Bodas &<br/>Celebraciones</h3>
+        <p class="event-card-desc text-sm font-light leading-relaxed" style="color:rgba(255,251,245,0.80)">
+          Menús a medida que reflejan vuestra historia. Desde íntimas celebraciones hasta grandes banquetes con múltiples pases y maridaje personalizado.
+        </p>
+        <a href="#contacto" class="mt-4 text-xs tracking-widest uppercase font-medium" style="color:#F5ECD7">
+          Consultar → 
+        </a>
+      </div>
+    </div>
+
+    <!-- Corporativos -->
+    <div class="event-card reveal" style="animation-delay:0.25s">
+      <!-- 📸 PLACEHOLDER: Catering corporativo sofisticado, mesas con branding -->
+      <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80&fit=crop" alt="Catering corporativo" />
+      <div class="event-card-body">
+        <span class="text-xs tracking-widest uppercase font-medium mb-2" style="color:rgba(245,236,215,0.60)">02</span>
+        <h3 class="font-serif text-2xl font-light leading-tight mb-2" style="color:#FFFBF5">Eventos<br/>Corporativos</h3>
+        <p class="event-card-desc text-sm font-light leading-relaxed" style="color:rgba(255,251,245,0.80)">
+          Presentaciones, team buildings y gala dinners. Elevamos la imagen de tu empresa con propuestas gastronómicas que impresionan desde el primer bocado.
+        </p>
+        <a href="#contacto" class="mt-4 text-xs tracking-widest uppercase font-medium" style="color:#F5ECD7">Consultar →</a>
+      </div>
+    </div>
+
+    <!-- Fiestas privadas -->
+    <div class="event-card reveal" style="animation-delay:0.4s">
+      <!-- 📸 PLACEHOLDER: Fiesta privada con coctelería y finger food -->
+      <img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=800&q=80&fit=crop" alt="Fiestas privadas" />
+      <div class="event-card-body">
+        <span class="text-xs tracking-widest uppercase font-medium mb-2" style="color:rgba(245,236,215,0.60)">03</span>
+        <h3 class="font-serif text-2xl font-light leading-tight mb-2" style="color:#FFFBF5">Fiestas<br/>Privadas</h3>
+        <p class="event-card-desc text-sm font-light leading-relaxed" style="color:rgba(255,251,245,0.80)">
+          Cumpleaños, bautizos, despedidas y reuniones de amigos. Creamos atmósferas únicas con propuestas de coctelería y bocados artesanales que sorprenden.
+        </p>
+        <a href="#contacto" class="mt-4 text-xs tracking-widest uppercase font-medium" style="color:#F5ECD7">Consultar →</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     GALERÍA DELICIAS
+══════════════════════════════════════════════════════ -->
+<section id="menus" class="py-24 px-6 md:px-12" style="background:#F5ECD7">
+  <div class="max-w-7xl mx-auto">
+    <div class="mb-16 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+      <div class="reveal">
+        <p class="deco-line text-xs tracking-[0.3em] uppercase font-medium" style="color:#C2410C">Nuestros platos</p>
+        <h2 class="font-serif font-light text-4xl md:text-5xl mt-2" style="color:#3B1F0D">Delicias artesanales</h2>
+      </div>
+      <p class="reveal text-sm leading-relaxed max-w-xs" style="color:#5C3317">
+        Cada elaboración parte de ingredientes de temporada seleccionados con mimo en mercados locales.
+      </p>
+    </div>
+
+    <!-- Masonry -->
+    <div class="masonry-grid">
+
+      <!-- Item 1 — tall -->
+      <div class="masonry-item reveal">
+        <!-- 📸 PLACEHOLDER: Tartar de atún con aguacate y sesamo negro, presentación artística -->
+        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=700&q=80&fit=crop&h=560" alt="Tartar de atún" style="height:340px;object-fit:cover" />
+        <div class="masonry-overlay">
+          <div>
+            <p class="font-serif text-lg font-light leading-tight" style="color:#FFFBF5">Tartar de Atún</p>
+            <p class="text-xs mt-1 font-light" style="color:rgba(255,251,245,0.70)">Aguacate · Sésamo · Ponzu</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 2 — square -->
+      <div class="masonry-item reveal" style="animation-delay:0.1s">
+        <!-- 📸 PLACEHOLDER: Risotto cremoso con trufa y parmesano rallado -->
+        <img src="https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=700&q=80&fit=crop&h=320" alt="Risotto de trufa" style="height:220px;object-fit:cover" />
+        <div class="masonry-overlay">
+          <div>
+            <p class="font-serif text-lg font-light leading-tight" style="color:#FFFBF5">Risotto de Trufa</p>
+            <p class="text-xs mt-1 font-light" style="color:rgba(255,251,245,0.70)">Parmesano · Aceite de trufa · Cebollino</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 3 -->
+      <div class="masonry-item reveal" style="animation-delay:0.2s">
+        <!-- 📸 PLACEHOLDER: Tabla de quesos artesanales con miel y nueces -->
+        <img src="https://images.unsplash.com/photo-1452195100486-9cc805987862?w=700&q=80&fit=crop&h=440" alt="Tabla de quesos" style="height:280px;object-fit:cover" />
+        <div class="masonry-overlay">
+          <div>
+            <p class="font-serif text-lg font-light leading-tight" style="color:#FFFBF5">Tabla de Quesos</p>
+            <p class="text-xs mt-1 font-light" style="color:rgba(255,251,245,0.70)">Selección artesanal · Miel · Frutos secos</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 4 -->
+      <div class="masonry-item reveal" style="animation-delay:0.15s">
+        <!-- 📸 PLACEHOLDER: Brochetas de gambas a la plancha con salsa verde -->
+        <img src="https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=700&q=80&fit=crop&h=380" alt="Brochetas de gambas" style="height:240px;object-fit:cover" />
+        <div class="masonry-overlay">
+          <div>
+            <p class="font-serif text-lg font-light leading-tight" style="color:#FFFBF5">Brochetas de Gambas</p>
+            <p class="text-xs mt-1 font-light" style="color:rgba(255,251,245,0.70)">Plancha · Salsa verde · Lima</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 5 — tall -->
+      <div class="masonry-item reveal" style="animation-delay:0.25s">
+        <!-- 📸 PLACEHOLDER: Crema de verduras con flores comestibles en taza de cerámica -->
+        <img src="https://images.unsplash.com/photo-1547592166-23ac45744acd?w=700&q=80&fit=crop&h=480" alt="Crema de verduras" style="height:320px;object-fit:cover" />
+        <div class="masonry-overlay">
+          <div>
+            <p class="font-serif text-lg font-light leading-tight" style="color:#FFFBF5">Crema de Temporada</p>
+            <p class="text-xs mt-1 font-light" style="color:rgba(255,251,245,0.70)">Flores comestibles · Aceite de hierbas</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 6 -->
+      <div class="masonry-item reveal" style="animation-delay:0.3s">
+        <!-- 📸 PLACEHOLDER: Tarta de chocolate negro con frambuesas y láminas de oro -->
+        <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700&q=80&fit=crop&h=360" alt="Tarta de chocolate" style="height:230px;object-fit:cover" />
+        <div class="masonry-overlay">
+          <div>
+            <p class="font-serif text-lg font-light leading-tight" style="color:#FFFBF5">Tarta de Chocolate</p>
+            <p class="text-xs mt-1 font-light" style="color:rgba(255,251,245,0.70)">70% cacao · Frambuesa · Hoja de oro</p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /masonry -->
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     CÓMO TRABAJAMOS
+══════════════════════════════════════════════════════ -->
+<section id="proceso" class="py-28 px-6 md:px-12 max-w-7xl mx-auto">
+  <div class="mb-20 text-center reveal">
+    <p class="deco-line text-xs tracking-[0.3em] uppercase font-medium mx-auto" style="color:#C2410C; display:flex; justify-content:center">
+      <span style="width:48px; height:2px; background:#C2410C; display:block; margin-bottom:1rem;"></span>
+    </p>
+    <p class="text-xs tracking-[0.3em] uppercase font-medium" style="color:#C2410C">Nuestro proceso</p>
+    <h2 class="font-serif font-light text-4xl md:text-5xl mt-3" style="color:#3B1F0D">Cómo trabajamos</h2>
+    <p class="mt-4 text-sm leading-relaxed max-w-md mx-auto" style="color:#5C3317">
+      Cada evento es único. Nuestro proceso garantiza que cada detalle esté pensado para ti.
+    </p>
+  </div>
+
+  <!-- Steps grid -->
+  <div class="grid md:grid-cols-4 gap-y-14 gap-x-8 relative">
+
+    <!-- Connector line desktop -->
+    <div class="hidden md:block absolute top-8 left-[12.5%] right-[12.5%] h-px"
+         style="background: repeating-linear-gradient(90deg, #C2410C 0, #C2410C 8px, transparent 8px, transparent 20px);">
+    </div>
+
+    <!-- Step 1 -->
+    <div class="flex flex-col items-center text-center reveal" style="animation-delay:0.05s">
+      <div class="w-16 h-16 rounded-full flex items-center justify-center mb-6 relative z-10" style="background:#FFFBF5; border: 2px solid #C2410C">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <span class="text-xs tracking-widest uppercase font-medium mb-2" style="color:#C2410C">01</span>
+      <h3 class="font-serif text-xl font-light mb-3" style="color:#3B1F0D">Consulta inicial</h3>
+      <p class="text-sm leading-relaxed" style="color:#5C3317">Nos reunimos contigo (presencial o en videollamada) para entender tu visión, gustos y presupuesto.</p>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="flex flex-col items-center text-center reveal" style="animation-delay:0.2s">
+      <div class="w-16 h-16 rounded-full flex items-center justify-center mb-6 relative z-10" style="background:#FFFBF5; border: 2px solid #C2410C">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>
+        </svg>
+      </div>
+      <span class="text-xs tracking-widest uppercase font-medium mb-2" style="color:#C2410C">02</span>
+      <h3 class="font-serif text-xl font-light mb-3" style="color:#3B1F0D">Selección de ingredientes</h3>
+      <p class="text-sm leading-relaxed" style="color:#5C3317">Visitamos mercados locales y proveedores de confianza para elegir los mejores productos de temporada.</p>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="flex flex-col items-center text-center reveal" style="animation-delay:0.35s">
+      <div class="w-16 h-16 rounded-full flex items-center justify-center mb-6 relative z-10" style="background:#FFFBF5; border: 2px solid #C2410C">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+      </div>
+      <span class="text-xs tracking-widest uppercase font-medium mb-2" style="color:#C2410C">03</span>
+      <h3 class="font-serif text-xl font-light mb-3" style="color:#3B1F0D">Elaboración artesanal</h3>
+      <p class="text-sm leading-relaxed" style="color:#5C3317">Cocinamos con técnicas tradicionales y contemporáneas en nuestra cocina central. Sin atajos, con cariño.</p>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="flex flex-col items-center text-center reveal" style="animation-delay:0.5s">
+      <div class="w-16 h-16 rounded-full flex items-center justify-center mb-6 relative z-10" style="background:#FFFBF5; border: 2px solid #C2410C">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+      </div>
+      <span class="text-xs tracking-widest uppercase font-medium mb-2" style="color:#C2410C">04</span>
+      <h3 class="font-serif text-xl font-light mb-3" style="color:#3B1F0D">Montaje en el evento</h3>
+      <p class="text-sm leading-relaxed" style="color:#5C3317">Nuestro equipo llega con antelación, monta cada detalle y permanece durante toda la celebración.</p>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     TESTIMONIOS
+══════════════════════════════════════════════════════ -->
+<section class="py-20 px-6 md:px-12 relative overflow-hidden" style="background:#3B1F0D">
+  <!-- Decorative -->
+  <div class="absolute top-0 right-0 w-64 h-64 rounded-full opacity-10" style="background:#C2410C; filter:blur(80px); transform:translate(30%, -30%)"></div>
+  <div class="absolute bottom-0 left-0 w-48 h-48 rounded-full opacity-10" style="background:#3F6212; filter:blur(60px); transform:translate(-30%, 30%)"></div>
+
+  <div class="max-w-5xl mx-auto">
+    <p class="text-center text-xs tracking-[0.3em] uppercase font-medium mb-4 reveal" style="color:#C2410C">Lo que dicen nuestros clientes</p>
+    <h2 class="font-serif font-light text-3xl md:text-4xl text-center mb-16 reveal" style="color:#FFFBF5">Experiencias que hablan por sí solas</h2>
+
+    <div class="grid md:grid-cols-3 gap-8">
+
+      <div class="p-8 rounded-2xl reveal" style="background:rgba(255,251,245,0.06); border:1px solid rgba(255,251,245,0.10)">
+        <div class="flex gap-1 mb-5">
+          <svg class="w-4 h-4" fill="#C2410C" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="w-4 h-4" fill="#C2410C" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="w-4 h-4" fill="#C2410C" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="w-4 h-4" fill="#C2410C" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="w-4 h-4" fill="#C2410C" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        </div>
+        <p class="text-sm leading-relaxed font-light mb-6" style="color:rgba(255,251,245,0.75)">
+          "La boda de nuestra hija fue perfecta en cada detalle gastronómico. Los invitados no paraban de pedir las recetas. Una experiencia que superó todas nuestras expectativas."
+        </p>
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-medium" style="background:#C2410C; color:#FFFBF5">ML</div>
+          <div>
+            <p class="text-sm font-medium" style="color:#FFFBF5">María López</p>
+            <p class="text-xs" style="color:rgba(255,251,245,0.45)">Boda · 180 invitados</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-8 rounded-2xl reveal" style="background:rgba(255,251,245,0.06); border:1px solid rgba(255,251,245,0.10); animation-delay:0.15s">
+        <div class="flex gap-1 mb-5">
+          <svg class="w-4 h-4" fill="#C2410C" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="w-4 h-4" fill="#C2410C" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="w-4 h-4" fill="#C2410C" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="w-4 h-4" fill="#C2410C" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="w-4 h-4" fill="#C2410C" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        </div>
+        <p class="text-sm leading-relaxed font-light mb-6" style="color:rgba(255,251,245,0.75)">
+          "Organizamos nuestra gala anual con Raíz & Mesa y el resultado fue impecable. Profesionalidad, sabor y una presentación que dejó a todos nuestros directivos sin palabras."
+        </p>
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-medium" style="background:#3F6212; color:#FFFBF5">CA</div>
+          <div>
+            <p class="text-sm font-medium" style="color:#FFFBF5">Carlos Andrade</p>
+            <p class="text-xs" style="color:rgba(255,251,245,0.45)">Evento corporativo · 90 asistentes</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-8 rounded-2xl reveal" style="background:rgba(255,251,245,0.06); border:1px solid rgba(255,251,245,0.10); animation-delay:0.3s">
+        <div class="flex gap-1 mb-5">
+          <svg class="w-4 h-4" fill="#C2410C" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="w-4 h-4" fill="#C2410C" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="w-4 h-4" fill="#C2410C" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="w-4 h-4" fill="#C2410C" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="w-4 h-4" fill="#C2410C" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        </div>
+        <p class="text-sm leading-relaxed font-light mb-6" style="color:rgba(255,251,245,0.75)">
+          "Pedimos un cóctel para 50 amigos y fue la fiesta del año. Cada bocado era una sorpresa. El servicio estuvo atento en todo momento. Los contrataremos siempre."
+        </p>
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-medium" style="background:#5C3317; color:#FFFBF5">SR</div>
+          <div>
+            <p class="text-sm font-medium" style="color:#FFFBF5">Sofía Rueda</p>
+            <p class="text-xs" style="color:rgba(255,251,245,0.45)">Fiesta privada · 50 invitados</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     FORMULARIO DE PRESUPUESTO
+══════════════════════════════════════════════════════ -->
+<section id="contacto" class="py-28 px-6 md:px-12">
+  <div class="max-w-6xl mx-auto grid lg:grid-cols-2 gap-16 items-start">
+
+    <!-- Left col -->
+    <div class="reveal">
+      <p class="deco-line text-xs tracking-[0.3em] uppercase font-medium" style="color:#C2410C">Cuéntanos tu evento</p>
+      <h2 class="font-serif font-light text-4xl md:text-5xl mt-3 mb-6" style="color:#3B1F0D">Solicitar<br/>presupuesto</h2>
+      <p class="text-sm leading-relaxed max-w-sm mb-10" style="color:#5C3317">
+        Rellena el formulario y recibirás una propuesta personalizada en menos de 24 horas. Sin compromiso.
+      </p>
+
+      <!-- Contact info -->
+      <div class="flex flex-col gap-5">
+        <div class="flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#F5ECD7">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.01 1.18 2 2 0 012 .01h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-widest font-medium mb-0.5" style="color:#C2410C">Teléfono</p>
+            <p class="text-sm" style="color:#3B1F0D">+34 924 000 000</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#F5ECD7">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-widest font-medium mb-0.5" style="color:#C2410C">Email</p>
+            <p class="text-sm" style="color:#3B1F0D">hola@raizymesa.es</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background:#F5ECD7">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-widest font-medium mb-0.5" style="color:#C2410C">Horario</p>
+            <p class="text-sm" style="color:#3B1F0D">Lunes a Viernes · 9:00 – 18:00</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Decorative image -->
+      <div class="mt-12 rounded-2xl overflow-hidden hidden md:block">
+        <!-- 📸 PLACEHOLDER: Chef emplatando con cuidado, fondo de cocina cálida -->
+        <img src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&q=80&fit=crop&h=320" alt="Nuestro equipo" class="w-full object-cover" style="height:260px" />
+      </div>
+    </div>
+
+    <!-- Right col — Form -->
+    <div class="reveal p-10 rounded-3xl shadow-xl" style="background:#FFFBF5; border: 1px solid #EDD9B5; animation-delay:0.2s">
+      <form id="budget-form" onsubmit="handleSubmit(event)">
+
+        <!-- Row 1: Nombre + Email -->
+        <div class="grid sm:grid-cols-2 gap-5 mb-5">
+          <div>
+            <label for="nombre">Nombre completo</label>
+            <input type="text" id="nombre" name="nombre" class="form-input" placeholder="Tu nombre" required />
+          </div>
+          <div>
+            <label for="email">Correo electrónico</label>
+            <input type="email" id="email" name="email" class="form-input" placeholder="tu@email.com" required />
+          </div>
+        </div>
+
+        <!-- Row 2: Teléfono + Fecha -->
+        <div class="grid sm:grid-cols-2 gap-5 mb-5">
+          <div>
+            <label for="telefono">Teléfono</label>
+            <input type="tel" id="telefono" name="telefono" class="form-input" placeholder="+34 600 000 000" />
+          </div>
+          <div>
+            <label for="fecha">Fecha del evento</label>
+            <input type="date" id="fecha" name="fecha" class="form-input" required />
+          </div>
+        </div>
+
+        <!-- Row 3: Invitados + Tipo evento -->
+        <div class="grid sm:grid-cols-2 gap-5 mb-5">
+          <div>
+            <label for="invitados">Nº de invitados</label>
+            <div class="relative">
+              <input type="number" id="invitados" name="invitados" class="form-input" placeholder="Ej: 80" min="10" max="2000" required />
+            </div>
+          </div>
+          <div>
+            <label for="tipo-evento">Tipo de evento</label>
+            <div class="relative">
+              <select id="tipo-evento" name="tipo-evento" class="form-input pr-10" required>
+                <option value="" disabled selected>Seleccionar</option>
+                <option value="boda">Boda</option>
+                <option value="corporativo">Evento corporativo</option>
+                <option value="privado">Fiesta privada</option>
+                <option value="bautizo">Bautizo / Comunión</option>
+                <option value="otro">Otro</option>
+              </select>
+              <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tipo de servicio (radio chips) -->
+        <div class="mb-5">
+          <label style="display:block; margin-bottom:0.6rem">Tipo de servicio</label>
+          <div class="flex flex-wrap gap-2">
+            <label class="service-chip">
+              <input type="radio" name="servicio" value="cocktail" class="sr-only" />
+              <span class="chip-label">Cóctel</span>
+            </label>
+            <label class="service-chip">
+              <input type="radio" name="servicio" value="banquete" class="sr-only" />
+              <span class="chip-label">Banquete</span>
+            </label>
+            <label class="service-chip">
+              <input type="radio" name="servicio" value="buffet" class="sr-only" />
+              <span class="chip-label">Buffet</span>
+            </label>
+            <label class="service-chip">
+              <input type="radio" name="servicio" value="brunch" class="sr-only" />
+              <span class="chip-label">Brunch</span>
+            </label>
+            <label class="service-chip">
+              <input type="radio" name="servicio" value="fingerfood" class="sr-only" />
+              <span class="chip-label">Finger Food</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Presupuesto estimado -->
+        <div class="mb-5">
+          <label for="presupuesto">Presupuesto estimado</label>
+          <div class="relative">
+            <select id="presupuesto" name="presupuesto" class="form-input pr-10">
+              <option value="" disabled selected>Seleccionar rango</option>
+              <option value="<3000">Menos de 3.000 €</option>
+              <option value="3000-6000">3.000 – 6.000 €</option>
+              <option value="6000-12000">6.000 – 12.000 €</option>
+              <option value=">12000">Más de 12.000 €</option>
+            </select>
+            <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </div>
+
+        <!-- Mensaje -->
+        <div class="mb-7">
+          <label for="mensaje">Cuéntanos más detalles</label>
+          <textarea id="mensaje" name="mensaje" rows="3" class="form-input resize-none" placeholder="Lugar del evento, preferencias culinarias, alergias, estilo del menú..."></textarea>
+        </div>
+
+        <!-- Privacy -->
+        <p class="text-xs mb-5" style="color:#5C3317">
+          Al enviar aceptas nuestra <a href="#" style="color:#C2410C; text-decoration:underline">política de privacidad</a>. No compartiremos tus datos con terceros.
+        </p>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-primary w-full justify-center py-4 text-base">
+          <span id="btn-text">Solicitar presupuesto gratuito</span>
+          <svg id="btn-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+
+        <!-- Success message -->
+        <div id="success-msg" class="hidden mt-5 p-4 rounded-xl text-center text-sm font-medium" style="background:#F0FDF4; color:#3F6212; border:1px solid #BBF7D0">
+          ¡Gracias! Recibirás tu presupuesto en menos de 24 horas. 🌿
+        </div>
+      </form>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════════════ -->
+<footer class="py-12 px-6 md:px-12" style="background:#3B1F0D">
+  <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center md:items-start justify-between gap-8">
+
+    <!-- Logo -->
+    <div>
+      <div class="flex items-center gap-3 mb-4">
+        <span class="w-8 h-8 rounded-full flex items-center justify-center" style="background:#C2410C">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFBF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2"/><path d="M12 6v6l4 2"/></svg>
+        </span>
+        <span class="font-serif text-xl" style="color:#FFFBF5">Sandra Díaz</span>
+      </div>
+      <p class="text-xs max-w-xs leading-relaxed" style="color:rgba(255,251,245,0.45)">Catering artesanal para eventos únicos. Ingredientes locales, alma mediterránea.</p>
+    </div>
+
+    <!-- Nav -->
+    <nav class="flex flex-wrap gap-6 justify-center">
+      <a href="#menus"    class="text-sm hover:text-white transition-colors" style="color:rgba(255,251,245,0.55)">Menús</a>
+      <a href="#eventos"  class="text-sm hover:text-white transition-colors" style="color:rgba(255,251,245,0.55)">Eventos</a>
+      <a href="#proceso"  class="text-sm hover:text-white transition-colors" style="color:rgba(255,251,245,0.55)">Cómo trabajamos</a>
+      <a href="#contacto" class="text-sm hover:text-white transition-colors" style="color:rgba(255,251,245,0.55)">Contacto</a>
+    </nav>
+
+    <!-- Social -->
+    <div class="flex gap-4">
+      <a href="#" aria-label="Instagram" class="w-9 h-9 rounded-full flex items-center justify-center transition-colors hover:opacity-80" style="background:rgba(255,251,245,0.08)">
+        <svg width="16" height="16" fill="none" stroke="rgba(255,251,245,0.70)" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="rgba(255,251,245,0.70)" stroke="none"/></svg>
+      </a>
+      <a href="#" aria-label="Facebook" class="w-9 h-9 rounded-full flex items-center justify-center transition-colors hover:opacity-80" style="background:rgba(255,251,245,0.08)">
+        <svg width="16" height="16" fill="none" stroke="rgba(255,251,245,0.70)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+      </a>
+      <a href="#" aria-label="WhatsApp" class="w-9 h-9 rounded-full flex items-center justify-center transition-colors hover:opacity-80" style="background:rgba(255,251,245,0.08)">
+        <svg width="16" height="16" fill="rgba(255,251,245,0.70)" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto mt-10 pt-6 flex flex-col md:flex-row justify-between items-center gap-2" style="border-top:1px solid rgba(255,251,245,0.10)">
+    <p class="text-xs" style="color:rgba(255,251,245,0.30)">© 2026 Sandra Díaz. Todos los derechos reservados.</p>
+    <p class="text-xs" style="color:rgba(255,251,245,0.30)">Diseñado con 🌿 en Extremadura</p>
+  </div>
+</footer>
+
+
+<!-- ══════════════════════════════════════════════════════
+     SCRIPTS
+══════════════════════════════════════════════════════ -->
+<style>
+  /* Radio chip styles */
+  .service-chip input:checked + .chip-label {
+    background: #C2410C;
+    color: #FFFBF5;
+    border-color: #C2410C;
+  }
+  .chip-label {
+    display: inline-block;
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1.5px solid #EDD9B5;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #5C3317;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .chip-label:hover { border-color: #C2410C; color: #C2410C; }
+</style>
+
+<script>
+  /* ── Header scroll behaviour ─────────────────── */
+  const header   = document.getElementById('header');
+  const logoText = document.getElementById('logo-text');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const hamSpans = [document.getElementById('h1'), document.getElementById('h2'), document.getElementById('h3')];
+
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY > 60;
+    header.classList.toggle('scrolled', scrolled);
+
+    logoText.style.color = scrolled ? '#3B1F0D' : '#FFFBF5';
+    navLinks.forEach(l => l.style.color = scrolled ? '#3B1F0D' : 'rgba(255,251,245,0.85)');
+    hamSpans.forEach(s => s.style.background = scrolled ? '#3B1F0D' : '#FFFBF5');
+  });
+
+  /* ── Mobile menu ─────────────────────────────── */
+  let menuOpen = false;
+  document.getElementById('menu-btn').addEventListener('click', () => {
+    menuOpen = !menuOpen;
+    const menu = document.getElementById('mobile-menu');
+    menu.style.opacity    = menuOpen ? '1' : '0';
+    menu.style.pointerEvents = menuOpen ? 'all' : 'none';
+    hamSpans[0].style.transform = menuOpen ? 'rotate(45deg) translate(5px, 5px)' : '';
+    hamSpans[1].style.opacity   = menuOpen ? '0' : '1';
+    hamSpans[2].style.transform = menuOpen ? 'rotate(-45deg) translate(4px, -4px)' : '';
+    hamSpans[2].style.width     = menuOpen ? '24px' : '16px';
+  });
+  function closeMobileMenu() {
+    menuOpen = false;
+    document.getElementById('mobile-menu').style.opacity = '0';
+    document.getElementById('mobile-menu').style.pointerEvents = 'none';
+    hamSpans[0].style.transform = '';
+    hamSpans[1].style.opacity   = '1';
+    hamSpans[2].style.transform = '';
+    hamSpans[2].style.width     = '16px';
+  }
+
+  /* ── Scroll reveal ───────────────────────────── */
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  /* ── Form submit ─────────────────────────────── */
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn     = e.target.querySelector('button[type="submit"]');
+    const btnText = document.getElementById('btn-text');
+    const arrow   = document.getElementById('btn-arrow');
+
+    btn.disabled = true;
+    btnText.textContent = 'Enviando…';
+    arrow.style.display = 'none';
+
+    setTimeout(() => {
+      btn.style.display = 'none';
+      document.getElementById('success-msg').classList.remove('hidden');
+    }, 1200);
+  }
+
+  /* ── Hero initial reveal ─────────────────────── */
+  window.addEventListener('load', () => {
+    document.querySelectorAll('.reveal').forEach((el, i) => {
+      el.style.transitionDelay = el.style.animationDelay || '0s';
+    });
+  });
+</script>
+
+</body>
+</html>
